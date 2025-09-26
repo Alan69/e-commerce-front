@@ -4,6 +4,8 @@ import { setupListeners } from '@reduxjs/toolkit/query';
 import { categoriesApi } from './categories/categories.api';
 import { wishlistApi } from './wishlist/wishlist.api';
 import { cartApi } from './cart/cart.api';
+import { authApi } from './auth/auth.api';
+import authSlice from './auth/auth.slice';
 
 export const store = configureStore({
   reducer: {
@@ -11,13 +13,16 @@ export const store = configureStore({
     [categoriesApi.reducerPath]: categoriesApi.reducer,
     [wishlistApi.reducerPath]: wishlistApi.reducer,
     [cartApi.reducerPath]: cartApi.reducer,
+    [authApi.reducerPath]: authApi.reducer,
+    auth: authSlice,
   },
   middleware: getDefaultMiddleware =>
     getDefaultMiddleware()
       .concat(productsApi.middleware)
       .concat(categoriesApi.middleware)
       .concat(wishlistApi.middleware)
-      .concat(cartApi.middleware),
+      .concat(cartApi.middleware)
+      .concat(authApi.middleware),
 });
 
 setupListeners(store.dispatch);

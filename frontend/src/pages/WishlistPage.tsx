@@ -1,77 +1,328 @@
-import { Link } from 'react-router-dom';
-import { useGetWishlistQuery } from '../store/wishlist/wishlist.api';
+import React from 'react';
+import {
+  Container,
+  Title,
+  Text,
+  Button,
+  Stack,
+  Paper,
+  Badge,
+  Group,
+  Grid,
+  ActionIcon,
+  Alert
+} from '@mantine/core';
+import {
+  IconHeart,
+  IconShoppingCart,
+  IconTrash,
+  IconArrowRight,
+  IconHeartFilled,
+  IconInfoCircle
+} from '@tabler/icons-react';
+import { useNavigate } from 'react-router-dom';
+import { useWishlist } from '../hooks/useWishlist';
+import WishlistGrid from '../components/WishlistGrid';
 
-const WishlistPage = () => {
-  const { data, isLoading } = useGetWishlistQuery();
+const WishlistPage: React.FC = () => {
+  const { items, itemCount, isEmpty, clearWishlist, isClearing } = useWishlist();
+  const navigate = useNavigate();
+
+  const handleContinueShopping = () => {
+    navigate('/');
+  };
+
+  const handleClearWishlist = async () => {
+    await clearWishlist();
+  };
+
+  const handleProductClick = (productId: number) => {
+    navigate(`/product/${productId}`);
+  };
+
+  const EmptyWishlistContent = () => (
+    <Paper
+      p="xl"
+      radius="lg"
+      style={{
+        textAlign: 'center',
+        background: 'white',
+        border: '1px solid #e9ecef',
+        minHeight: '60vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
+      <Stack gap="xl" align="center">
+        <div style={{
+          background: 'linear-gradient(135deg, #ff4757 0%, #ff6b7d 100%)',
+          borderRadius: '50%',
+          width: '120px',
+          height: '120px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          <IconHeartFilled size={60} color="white" />
+        </div>
+        
+        <div>
+          <Title
+            order={2}
+            style={{
+              fontSize: '2.5rem',
+              fontWeight: 700,
+              color: '#1a1a1a',
+              marginBottom: '16px'
+            }}
+          >
+            Your Wishlist is Empty
+          </Title>
+          <Text
+            size="lg"
+            style={{
+              color: '#666',
+              maxWidth: '400px',
+              lineHeight: 1.6
+            }}
+          >
+            Save your favorite items here so you never lose track of what you love. 
+            Start browsing and add items to your wishlist!
+          </Text>
+        </div>
+
+        <Button
+          size="xl"
+          rightSection={<IconArrowRight size={20} />}
+          onClick={handleContinueShopping}
+          style={{
+            background: 'linear-gradient(135deg, #ff4757 0%, #ff6b7d 100%)',
+            border: 'none',
+            fontWeight: 700,
+            borderRadius: '50px',
+            padding: '16px 40px',
+            fontSize: '16px',
+            textTransform: 'uppercase',
+            letterSpacing: '1px'
+          }}
+        >
+          Discover Products
+        </Button>
+      </Stack>
+    </Paper>
+  );
 
   return (
-    <div className="py-[116px]">
-      {data?.length !== 0 ? (
-        <div>
-          <h1 className="font-Futura text-[34px] font-bold uppercase leading-10 text-[#000c2d]">
-            Wishlist
-          </h1>
-          <p>Sign in or create an account to save your wishlist for later</p>
-          <Link
-            to="/signIn"
-            className="block h-11 w-60 border-[2px] border-solid border-[#000c2d] bg-[#000c2d] px-7 py-2 "
-          >
-            <div className="flex items-center justify-center text-[15px] font-bold leading-6 text-white">
-              Sign In / Register
+    <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
+      {/* Header Section */}
+      <section style={{
+        background: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)',
+        color: 'white',
+        padding: '80px 0 60px 0'
+      }}>
+        <Container size="xl">
+          <Group justify="space-between" align="center">
+            <div>
+              <Title
+                order={1}
+                style={{
+                  fontSize: '3.5rem',
+                  fontWeight: 800,
+                  marginBottom: '16px'
+                }}
+              >
+                My Wishlist
+              </Title>
+              <Text
+                size="lg"
+                style={{
+                  color: '#ccc',
+                  fontSize: '18px'
+                }}
+              >
+                Keep track of products you love and want to buy later
+              </Text>
             </div>
-          </Link>
-          <ul className="grid grid-cols-5 gap-x-2 gap-y-10">
-            {data?.map(product => (
-              <li key={product.id} className="">
-                <Link to={`/${product.name}`} className="block">
-                  <div className="">
-                    <img className="w-full" src={product.images[0]} alt="image" />
-                  </div>
-                  <div className="mb-3 px-3">
-                    <p>{product.name}</p>
-                    <p>{product.price}</p>
-                  </div>
-                </Link>
-                <div className="mx-2">
-                  <button>Add to Bag</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center px-8 py-[72px]">
-          <div>
-            <svg
-              className="text-[20px]"
-              data-testid="icon-utility-wishlist-svg"
-              width="1em"
-              height="1em"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+            
+            {!isEmpty && (
+              <Group gap="lg">
+                <Badge
+                  size="xl"
+                  style={{
+                    background: '#ffd700',
+                    color: '#1a1a1a',
+                    fontSize: '16px',
+                    padding: '12px 24px'
+                  }}
+                >
+                  {itemCount} {itemCount === 1 ? 'Item' : 'Items'}
+                </Badge>
+                
+                {itemCount > 1 && (
+                  <Button
+                    variant="outline"
+                    color="red"
+                    leftSection={<IconTrash size={16} />}
+                    onClick={handleClearWishlist}
+                    loading={isClearing}
+                    style={{
+                      borderColor: '#ff4757',
+                      color: '#ff4757',
+                      borderWidth: '2px'
+                    }}
+                  >
+                    Clear All
+                  </Button>
+                )}
+              </Group>
+            )}
+          </Group>
+        </Container>
+      </section>
+
+      <Container size="xl" py="xl">
+        {isEmpty ? (
+          <EmptyWishlistContent />
+        ) : (
+          <Stack gap="xl">
+            {/* Info Alert */}
+            <Alert
+              icon={<IconInfoCircle size={16} />}
+              color="blue"
+              variant="light"
+              style={{
+                background: 'white',
+                border: '1px solid #e3f2fd'
+              }}
             >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M10.4481 4.09582C10.2734 4.34393 10.1248 4.5927 10 4.8268C9.87523 4.5927 9.72666 4.34393 9.55193 4.09582C8.87862 3.1397 7.67786 2 5.78125 2C4.43273 2 3.2011 2.55821 2.31326 3.57178C1.46642 4.53865 1 5.83357 1 7.21798C1 8.72496 1.58475 10.1266 2.84025 11.6289C3.96234 12.9717 5.57661 14.3557 7.4459 15.9584C8.14245 16.5557 8.86277 17.1733 9.62963 17.8484C9.75208 17.9562 9.87604 18 10 18C10.124 18 10.2479 17.9562 10.3473 17.8687C11.1372 17.1733 11.8576 16.5557 12.5542 15.9584C14.4234 14.3558 16.0377 12.9717 17.1597 11.6289C18.4152 10.1266 19 8.72496 19 7.21798C19 5.83357 18.5336 4.53865 17.6867 3.57174C16.7989 2.55818 15.5673 2 14.2188 2C12.3221 2 11.1214 3.1397 10.4481 4.09582Z"
-                stroke="#00174F"
-                strokeWidth="1.2"
-              ></path>
-            </svg>
-          </div>
-          <h3>LOOKS LIKE YOUR WISHLIST IS EMPTY</h3>
-          <p>Sign in to see your saved items</p>
-          <Link
-            to="/signIn"
-            className="block h-11 w-60 border-[2px] border-solid border-[#000c2d] bg-[#000c2d] px-7 py-2 "
-          >
-            <div className="flex items-center justify-center text-[15px] font-bold leading-6 text-white">
-              Sign In / Register
-            </div>
-          </Link>
-        </div>
-      )}
+              <Text size="sm">
+                Items in your wishlist are saved for 30 days. Add them to cart to secure your favorites!
+              </Text>
+            </Alert>
+
+            {/* Wishlist Items */}
+            <Paper
+              p="xl"
+              radius="lg"
+              style={{
+                background: 'white',
+                border: '1px solid #e9ecef'
+              }}
+            >
+              <Group justify="space-between" mb="xl">
+                <Title order={3} style={{ color: '#1a1a1a', fontWeight: 700 }}>
+                  Saved Items
+                </Title>
+                
+                <Group gap="md">
+                  <Text size="sm" style={{ color: '#666' }}>
+                    {itemCount} of 50 items saved
+                  </Text>
+                  <div style={{
+                    background: '#f0f0f0',
+                    borderRadius: '10px',
+                    height: '8px',
+                    width: '100px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      background: 'linear-gradient(135deg, #ff4757 0%, #ff6b7d 100%)',
+                      height: '100%',
+                      width: `${(itemCount / 50) * 100}%`,
+                      borderRadius: '10px'
+                    }} />
+                  </div>
+                </Group>
+              </Group>
+
+              <WishlistGrid
+                items={items}
+                onProductClick={handleProductClick}
+                isLoading={false}
+              />
+            </Paper>
+
+            {/* Action Buttons */}
+            <Group justify="space-between">
+              <Button
+                variant="outline"
+                size="lg"
+                leftSection={<IconArrowRight size={18} style={{ transform: 'rotate(180deg)' }} />}
+                onClick={handleContinueShopping}
+                style={{
+                  borderColor: '#667eea',
+                  color: '#667eea',
+                  borderWidth: '2px'
+                }}
+              >
+                Continue Shopping
+              </Button>
+
+              <Group gap="md">
+                <Text size="sm" style={{ color: '#666' }}>
+                  Found something you like?
+                </Text>
+                <Button
+                  size="lg"
+                  rightSection={<IconShoppingCart size={18} />}
+                  onClick={() => navigate('/cart')}
+                  style={{
+                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    border: 'none',
+                    fontWeight: 600
+                  }}
+                >
+                  View Cart
+                </Button>
+              </Group>
+            </Group>
+
+            {/* Shopping Tips */}
+            <Paper
+              p="lg"
+              radius="lg"
+              style={{
+                background: 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)',
+                border: '1px solid #e9ecef'
+              }}
+            >
+              <Title order={4} mb="md" style={{ color: '#1a1a1a' }}>
+                💡 Shopping Tips
+              </Title>
+              
+              <Grid gutter="md">
+                <Grid.Col span={{ base: 12, md: 4 }}>
+                  <Group gap="xs">
+                    <IconHeart size={16} color="#ff4757" />
+                    <Text size="sm" style={{ color: '#666' }}>
+                      <strong>Save for Later:</strong> Items stay in your wishlist for 30 days
+                    </Text>
+                  </Group>
+                </Grid.Col>
+                
+                <Grid.Col span={{ base: 12, md: 4 }}>
+                  <Group gap="xs">
+                    <IconShoppingCart size={16} color="#667eea" />
+                    <Text size="sm" style={{ color: '#666' }}>
+                      <strong>Quick Add:</strong> Add multiple items to cart at once
+                    </Text>
+                  </Group>
+                </Grid.Col>
+                
+                <Grid.Col span={{ base: 12, md: 4 }}>
+                  <Group gap="xs">
+                    <IconInfoCircle size={16} color="#28a745" />
+                    <Text size="sm" style={{ color: '#666' }}>
+                      <strong>Price Alerts:</strong> Get notified when prices drop
+                    </Text>
+                  </Group>
+                </Grid.Col>
+              </Grid>
+            </Paper>
+          </Stack>
+        )}
+      </Container>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import '@mantine/core/styles.css';
 import { Accordion } from '@mantine/core';
 import { useSearchParams } from 'react-router-dom';
-import { useGetProductsWithFiltersQuery } from '../store/products/products.api';
+import { useGetProductsQuery } from '../store/products/products.api';
 
 const AccordionParameter = () => {
   let [searchParams, setSearchParams] = useSearchParams();
@@ -18,7 +18,7 @@ const AccordionParameter = () => {
     }, []),
   );
 
-  const { data } = useGetProductsWithFiltersQuery(filters);
+  const { data } = useGetProductsQuery({});
 
   // console.log(filters);
 

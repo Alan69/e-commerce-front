@@ -36,5 +36,22 @@
   font-weight: bold;
 }
 
+/* Wishlist button animations */
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heartbeat {
+  animation: heartBeat 0.3s ease-in-out;
+}
+
 @media (min-width: 768px) {
 }

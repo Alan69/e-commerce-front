@@ -1,17 +1,28 @@
 import React, { useState } from 'react';
+import { Group, Badge, ActionIcon, Burger, Drawer, Stack, Text, Button, Indicator, Menu, Avatar, Container } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconUser, IconHeart, IconShoppingCart, IconMenu2, IconLogout, IconLogin, IconSearch } from '@tabler/icons-react';
 import NavBar from './NavBar';
 import DropdownMenu from './DropdownMenu';
-import { IconSearch } from '@tabler/icons-react';
+import SearchBar from './SearchBar';
 import useGender from '../hooks/useGender';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useGetCategoriesQuery } from '../store/categories/categories.api';
+import { useCart } from '../hooks/useCart';
+import { useWishlist } from '../hooks/useWishlist';
+import { useAuth } from '../contexts/AuthContext';
 
 const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const gender = useGender();
-  const { data: categoriesData } = useGetCategoriesQuery(gender);
+  const { data: categoriesData } = useGetCategoriesQuery();
+  const { itemCount: cartItemCount } = useCart();
+  const { itemCount: wishlistItemCount } = useWishlist();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const [hoveredCategory, setHoveredCategory] = useState<string | null>();
+  const [mobileMenuOpened, { open: openMobileMenu, close: closeMobileMenu }] = useDisclosure(false);
 
   const handleMouseEnter = (event: React.MouseEvent<HTMLAnchorElement>) => {
     let category: string = (event.target as HTMLElement).dataset.category ?? '';
@@ -35,118 +46,487 @@ const Header = () => {
     return pathSegments.includes(categoryName);
   }
 
+  const handleSearch = (query: string) => {
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
+
+  const handleClearSearch = () => {
+    navigate('/');
+  };
+
   return (
-    <header className="sticky left-0 top-0 z-20 border-b border-b-[#e5e7ed] bg-white pb-1 pt-6">
-      <div className="grid h-12 grid-cols-[auto_minmax(340px,_600px)_auto] items-start gap-5">
-        <NavBar />
-        <div className="relative col-span-1 mt-[-13px]">
-          <form className="flex items-center border-[1px] border-[#e5e5e5] py-3 pl-10 pr-14">
-            <div className="absolute left-[0.75rem]">
-              <IconSearch stroke={1.5} size={20} />
+    <div>
+      {/* Top Bar */}
+      <div style={{
+        background: '#1a1a1a',
+        color: 'white',
+        padding: '8px 0',
+        fontSize: '13px'
+      }}>
+        <Container size="xl">
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+            <Text style={{ fontSize: '13px' }}>
+              Free shipping on orders over $99 | Call us: +1 (555) 123-4567
+            </Text>
+            <Group gap="lg">
+              <Text style={{ fontSize: '13px' }}>Follow us:</Text>
+              <Group gap="xs">
+                <Text style={{ fontSize: '13px', cursor: 'pointer' }}>Facebook</Text>
+                <Text style={{ fontSize: '13px', cursor: 'pointer' }}>Instagram</Text>
+                <Text style={{ fontSize: '13px', cursor: 'pointer' }}>Twitter</Text>
+              </Group>
+            </Group>
+          </div>
+        </Container>
+      </div>
+
+      {/* Main Header */}
+      <div style={{ 
+        background: '#ffffff',
+        borderBottom: '1px solid #e9ecef',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100
+      }}>
+        <Container size="xl">
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'auto 1fr auto',
+            alignItems: 'center',
+            gap: '2rem',
+            padding: '15px 0'
+          }}>
+            {/* Logo/Brand */}
+            <NavBar />
+            
+            {/* Search Bar - Hidden on mobile, shown on larger screens */}
+            <div style={{ 
+              position: 'relative', 
+              gridColumn: 'span 1',
+              display: 'none'
+            }} className="lg:block">
+              <SearchBar
+                onSearch={handleSearch}
+                onClear={handleClearSearch}
+                placeholder="Search for products, brands, or categories..."
+                size="md"
+                className="w-full min-w-[400px] max-w-[600px]"
+              />
             </div>
-            <input
-              type="text"
-              placeholder="Search"
-              className="w-full min-w-[340px] max-w-[600px] bg-transparent leading-5 text-[#000c2d] transition-all duration-200 ease-linear placeholder:text-sm placeholder:leading-[14px] placeholder:text-[#5a5c66]	focus-visible:border-[#e5e5e5] focus-visible:outline-0"
-            />
-          </form>
-        </div>
-        <div className="col-auto flex items-center gap-x-5 justify-self-end">
-          <div className="flex items-center">
-            <svg
-              className="mr-[10px] text-[20px]"
-              data-testid="icon-utility-user-svg"
-              width="20px"
-              height="20px"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M10 10C12.2091 10 14 8.20914 14 6C14 3.79086 12.2091 2 10 2C7.79086 2 6 3.79086 6 6C6 8.20914 7.79086 10 10 10Z"
-                stroke="#00174F"
-                strokeWidth="1.2"
-              ></path>
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M16.5 15.6569C16.5 12.5327 13.5899 10 10 10C6.41015 10 3.5 12.5327 3.5 15.6569C3.5 18.781 16.5 18.781 16.5 15.6569Z"
-                stroke="#00174F"
-                strokeWidth="1.2"
-              ></path>
-            </svg>
-            <button className="text-sm text-[#000c2d]">Sign In / Register</button>
-          </div>
-          <div className="flex items-center gap-x-5">
-            <Link to="/wishlist">
-              <svg
-                className="cursor-pointer text-[20px]"
-                data-testid="icon-utility-wishlist-svg"
-                width="1em"
-                height="1em"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M10.4481 4.09582C10.2734 4.34393 10.1248 4.5927 10 4.8268C9.87523 4.5927 9.72666 4.34393 9.55193 4.09582C8.87862 3.1397 7.67786 2 5.78125 2C4.43273 2 3.2011 2.55821 2.31326 3.57178C1.46642 4.53865 1 5.83357 1 7.21798C1 8.72496 1.58475 10.1266 2.84025 11.6289C3.96234 12.9717 5.57661 14.3557 7.4459 15.9584C8.14245 16.5557 8.86277 17.1733 9.62963 17.8484C9.75208 17.9562 9.87604 18 10 18C10.124 18 10.2479 17.9562 10.3473 17.8687C11.1372 17.1733 11.8576 16.5557 12.5542 15.9584C14.4234 14.3558 16.0377 12.9717 17.1597 11.6289C18.4152 10.1266 19 8.72496 19 7.21798C19 5.83357 18.5336 4.53865 17.6867 3.57174C16.7989 2.55818 15.5673 2 14.2188 2C12.3221 2 11.1214 3.1397 10.4481 4.09582Z"
-                  stroke="#00174F"
-                  strokeWidth="1.2"
-                ></path>
-              </svg>
-            </Link>
-            <svg
-              className="cursor-pointer text-[20px]"
-              data-testid="icon-utility-basket-svg"
-              width="1em"
-              height="1em"
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M2.65044 7.12516L2.00243 17.7188C1.96186 18.3819 2.43494 18.9544 3.05906 18.9975C3.08351 18.9992 3.108 19 3.1325 19H16.8675C17.493 19 18 18.4613 18 17.7968C18 17.7708 17.9992 17.7448 17.9976 17.7188L17.3496 7.12516C17.3109 6.49228 16.8165 6 16.2195 6H3.78052C3.18359 6 2.68915 6.49228 2.65044 7.12516Z"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              ></path>
-              <path
-                d="M7 10L7.47704 3.04204C7.55569 1.89537 8.66342 1 10.0034 1C11.3396 1 12.4441 1.8928 12.5226 3.03617L13 10"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              ></path>
-            </svg>
-          </div>
-        </div>
-      </div>
-      <div>
-        <ul onMouseLeave={handleMouseLeave} className="mt-4 flex flex-row flex-wrap pb-1">
-          {categoriesData &&
-            categoriesData.map(({ name, slug }, index) => (
-              <li key={name}>
-                <a
-                  onMouseEnter={handleMouseEnter}
-                  href="/"
-                  data-category={name}
-                  className={`pr-3 pt-1 ${index === 0 ? '' : 'pl-3'} hover:text-red-500 ${isCategoryActive(slug) ? 'font-bold' : ''}`}
+
+            {/* Right side actions */}
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '1.5rem',
+              justifySelf: 'end'
+            }}>
+              {/* Mobile menu button - only visible on mobile */}
+              <div className="lg:hidden">
+                <Burger
+                  opened={mobileMenuOpened}
+                  onClick={openMobileMenu}
+                  size="sm"
+                  color="#1a1a1a"
+                  aria-label="Open navigation menu"
+                />
+              </div>
+
+              {/* Desktop navigation items */}
+              <div className="hidden lg:flex items-center gap-x-6">
+                {/* User Account */}
+                {isAuthenticated && user ? (
+                  <Menu shadow="lg" width={220}>
+                    <Menu.Target>
+                      <Group gap="xs" className="cursor-pointer hover:opacity-80 transition-opacity">
+                        <Avatar
+                          src={user.image}
+                          alt={user.username}
+                          size={36}
+                          radius="xl"
+                        />
+                        <div>
+                          <Text size="sm" fw={600} style={{ color: '#1a1a1a' }}>
+                            {user.firstName} {user.lastName}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {user.username}
+                          </Text>
+                        </div>
+                      </Group>
+                    </Menu.Target>
+
+                    <Menu.Dropdown>
+                      <Menu.Item
+                        leftSection={<IconUser size={16} />}
+                        onClick={() => navigate('/profile')}
+                      >
+                        My Profile
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconLogout size={16} />}
+                        onClick={logout}
+                        color="red"
+                      >
+                        Sign Out
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                ) : (
+                  <Button
+                    style={{
+                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '25px',
+                      padding: '10px 25px',
+                      fontWeight: 600
+                    }}
+                    size="sm"
+                    leftSection={<IconLogin size={16} />}
+                    onClick={() => navigate('/login')}
+                  >
+                    Sign In
+                  </Button>
+                )}
+
+                {/* Search Icon for smaller screens */}
+                <ActionIcon
+                  variant="subtle"
+                  color="dark"
+                  size="lg"
+                  className="hidden md:flex lg:hidden"
+                  aria-label="Search"
                 >
-                  <span className="text-sm">{name}</span>
-                </a>
-              </li>
-            ))}
-          {hoveredCategory && (
-            <DropdownMenu
-              items={
-                categoriesData?.find(data => data.name === hoveredCategory)?.subcategories || []
-              }
+                  <IconSearch size={20} />
+                </ActionIcon>
+
+                {/* Wishlist with counter */}
+                <Link to="/wishlist" className="relative">
+                  <Indicator
+                    color="#ffd700"
+                    size={18}
+                    label={wishlistItemCount}
+                    disabled={wishlistItemCount === 0}
+                    offset={8}
+                    style={{
+                      '& .mantine-Indicator-indicator': {
+                        backgroundColor: '#ffd700',
+                        color: '#1a1a1a',
+                        fontWeight: 600,
+                        fontSize: '11px'
+                      }
+                    }}
+                  >
+                    <ActionIcon
+                      variant="subtle"
+                      color="dark"
+                      size="lg"
+                      aria-label="Wishlist"
+                      style={{
+                        borderRadius: '50%',
+                        transition: 'all 0.3s ease'
+                      }}
+                      className="hover:bg-red-50 hover:scale-110"
+                    >
+                      <IconHeart size={22} stroke={1.5} />
+                    </ActionIcon>
+                  </Indicator>
+                </Link>
+
+                {/* Cart with counter */}
+                <Link to="/cart" className="relative">
+                  <Indicator
+                    color="#ffd700"
+                    size={18}
+                    label={cartItemCount}
+                    disabled={cartItemCount === 0}
+                    offset={8}
+                    style={{
+                      '& .mantine-Indicator-indicator': {
+                        backgroundColor: '#ffd700',
+                        color: '#1a1a1a',
+                        fontWeight: 600,
+                        fontSize: '11px'
+                      }
+                    }}
+                  >
+                    <ActionIcon
+                      variant="subtle"
+                      color="dark"
+                      size="lg"
+                      aria-label="Shopping cart"
+                      style={{
+                        borderRadius: '50%',
+                        transition: 'all 0.3s ease'
+                      }}
+                      className="hover:bg-blue-50 hover:scale-110"
+                    >
+                      <IconShoppingCart size={22} stroke={1.5} />
+                    </ActionIcon>
+                  </Indicator>
+                </Link>
+              </div>
+
+              {/* Mobile - only show cart and wishlist icons */}
+              <div className="flex lg:hidden items-center gap-x-3">
+                <Link to="/wishlist" className="relative">
+                  <Indicator
+                    color="#ffd700"
+                    size={16}
+                    label={wishlistItemCount}
+                    disabled={wishlistItemCount === 0}
+                    offset={6}
+                  >
+                    <ActionIcon
+                      variant="transparent"
+                      size="md"
+                      aria-label="Wishlist"
+                    >
+                      <IconHeart size={20} stroke={1.2} color="#1a1a1a" />
+                    </ActionIcon>
+                  </Indicator>
+                </Link>
+
+                <Link to="/cart" className="relative">
+                  <Indicator
+                    color="#ffd700"
+                    size={16}
+                    label={cartItemCount}
+                    disabled={cartItemCount === 0}
+                    offset={6}
+                  >
+                    <ActionIcon
+                      variant="transparent"
+                      size="md"
+                      aria-label="Shopping cart"
+                    >
+                      <IconShoppingCart size={20} stroke={1.2} color="#1a1a1a" />
+                    </ActionIcon>
+                  </Indicator>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Search Bar - shown below header on mobile */}
+          <div className="lg:hidden pb-3">
+            <SearchBar
+              onSearch={handleSearch}
+              onClear={handleClearSearch}
+              placeholder="Search products..."
+              size="md"
+              className="w-full"
             />
-          )}
-        </ul>
+          </div>
+
+          {/* Desktop Category Navigation */}
+          <div className="hidden lg:block" style={{ borderTop: '1px solid #f0f0f0', paddingTop: '15px', paddingBottom: '15px' }}>
+            <ul onMouseLeave={handleMouseLeave} style={{ 
+              display: 'flex', 
+              listStyle: 'none', 
+              margin: 0, 
+              padding: 0,
+              gap: '40px',
+              alignItems: 'center'
+            }}>
+              {categoriesData &&
+                categoriesData.map(({ name, slug }, index) => (
+                  <li key={name}>
+                    <Link
+                      to={`/category/${slug}`}
+                      onMouseEnter={handleMouseEnter}
+                      data-category={name}
+                      style={{
+                        textDecoration: 'none',
+                        color: isCategoryActive(slug) ? '#ffd700' : '#1a1a1a',
+                        fontSize: '15px',
+                        fontWeight: isCategoryActive(slug) ? 700 : 500,
+                        textTransform: 'capitalize',
+                        transition: 'all 0.3s ease',
+                        position: 'relative'
+                      }}
+                      className="hover:text-yellow-500"
+                    >
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </Container>
       </div>
-    </header>
+
+      {/* Mobile Navigation Drawer */}
+      <Drawer
+        opened={mobileMenuOpened}
+        onClose={closeMobileMenu}
+        title="Menu"
+        padding="lg"
+        size="sm"
+        position="right"
+        styles={{
+          title: { fontSize: '20px', fontWeight: 700 }
+        }}
+      >
+        <Stack gap="lg">
+          {/* User Account Section */}
+          {isAuthenticated && user ? (
+            <Group gap="sm" style={{ 
+              padding: '20px', 
+              background: '#f8f9fa', 
+              borderRadius: '12px',
+              border: '1px solid #e9ecef'
+            }}>
+              <Avatar
+                src={user.image}
+                alt={user.username}
+                size={45}
+                radius="xl"
+              />
+              <div style={{ flex: 1 }}>
+                <Text size="sm" fw={600}>
+                  {user.firstName} {user.lastName}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {user.username}
+                </Text>
+                <Button
+                  variant="subtle"
+                  color="red"
+                  size="xs"
+                  leftSection={<IconLogout size={14} />}
+                  onClick={logout}
+                  style={{ marginTop: '10px' }}
+                >
+                  Sign Out
+                </Button>
+              </div>
+            </Group>
+          ) : (
+            <Group
+              gap="sm"
+              style={{ 
+                padding: '20px', 
+                background: '#f8f9fa', 
+                borderRadius: '12px',
+                cursor: 'pointer',
+                border: '1px solid #e9ecef'
+              }}
+              onClick={() => {
+                navigate('/login');
+                closeMobileMenu();
+              }}
+              className="hover:bg-gray-100 transition-colors"
+            >
+              <IconLogin size={28} color="#1a1a1a" />
+              <div>
+                <Text size="sm" fw={600}>
+                  Account
+                </Text>
+                <Text size="xs" c="dimmed">
+                  Sign In to your account
+                </Text>
+              </div>
+            </Group>
+          )}
+
+          {/* Categories */}
+          <div>
+            <Text size="sm" fw={700} mb="sm" c="dimmed" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
+              Categories
+            </Text>
+            <Stack gap="xs">
+              {categoriesData?.map(({ name, slug }) => (
+                <Button
+                  key={slug}
+                  variant="subtle"
+                  color="dark"
+                  justify="flex-start"
+                  fullWidth
+                  onClick={() => {
+                    navigate(`/category/${slug}`);
+                    closeMobileMenu();
+                  }}
+                  style={{
+                    borderRadius: '8px',
+                    padding: '12px 16px',
+                    fontWeight: isCategoryActive(slug) ? 700 : 500
+                  }}
+                >
+                  <Text size="sm" style={{ textTransform: 'capitalize' }}>
+                    {name}
+                  </Text>
+                </Button>
+              ))}
+            </Stack>
+          </div>
+
+          {/* Quick Actions */}
+          <div>
+            <Text size="sm" fw={700} mb="sm" c="dimmed" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
+              Quick Actions
+            </Text>
+            <Stack gap="xs">
+              <Button
+                variant="subtle"
+                color="red"
+                justify="flex-start"
+                fullWidth
+                leftSection={<IconHeart size={18} />}
+                onClick={() => {
+                  navigate('/wishlist');
+                  closeMobileMenu();
+                }}
+                style={{ borderRadius: '8px', padding: '12px 16px' }}
+              >
+                <Group justify="space-between" style={{ width: '100%' }}>
+                  <Text size="sm">My Wishlist</Text>
+                  {wishlistItemCount > 0 && (
+                    <Badge 
+                      style={{ backgroundColor: '#ffd700', color: '#1a1a1a' }} 
+                      size="sm"
+                    >
+                      {wishlistItemCount}
+                    </Badge>
+                  )}
+                </Group>
+              </Button>
+
+              <Button
+                variant="subtle"
+                color="blue"
+                justify="flex-start"
+                fullWidth
+                leftSection={<IconShoppingCart size={18} />}
+                onClick={() => {
+                  navigate('/cart');
+                  closeMobileMenu();
+                }}
+                style={{ borderRadius: '8px', padding: '12px 16px' }}
+              >
+                <Group justify="space-between" style={{ width: '100%' }}>
+                  <Text size="sm">Shopping Cart</Text>
+                  {cartItemCount > 0 && (
+                    <Badge 
+                      style={{ backgroundColor: '#ffd700', color: '#1a1a1a' }} 
+                      size="sm"
+                    >
+                      {cartItemCount}
+                    </Badge>
+                  )}
+                </Group>
+              </Button>
+            </Stack>
+          </div>
+        </Stack>
+      </Drawer>
+    </div>
   );
 };
 

@@ -3,10 +3,10 @@
   width: 5px;
   height: 5px;
   margin: 0 2px 0 2px;
+}
 
-  &[data-active] {
-    background-color: #000c2d;
-  }
+.root .indicator[data-active] {
+  background-color: #000c2d;
 }
 
 .root .indicators {
@@ -29,10 +29,6 @@
   opacity: 0;
 }
 
-.root {
-  &:hover {
-    .controls {
-      opacity: 1;
-    }
-  }
+.root:hover .controls {
+  opacity: 1;
 }
